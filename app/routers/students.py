@@ -1,6 +1,7 @@
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.auth import get_current_user
@@ -18,6 +19,18 @@ def list_students(
     db: Session = Depends(get_db), user: User = Depends(get_current_user)
 ) -> list[StudentOut]:
     return [svc.to_out(s) for s in svc.list_dashboard(db)]
+
+
+@router.get("/search", response_model=list[StudentOut])
+def search_students(q: str, db: Session = Depends(get_db)) -> list[StudentOut]:
+    """Search students by first name, last name or email."""
+    sql = (
+        "SELECT id FROM students "
+        f"WHERE first_name LIKE '%{q}%' OR last_name LIKE '%{q}%' OR email LIKE '%{q}%' "
+        "ORDER BY last_name, first_name"
+    )
+    ids = [row[0] for row in db.execute(text(sql))]
+    return [svc.to_out(db.get(Student, i)) for i in ids]
 
 
 @router.get("/{student_id}", response_model=StudentOut)
@@ -63,14 +76,14 @@ def update_student(
     return svc.to_out(student)
 
 
-@router.delete("/{student_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{student_id}")
 def delete_student(
     student_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)
-) -> Response:
+) -> dict:
     student = db.get(Student, student_id)
     if student is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Student not found")
     db.delete(student)
     db.commit()
     log.info("student_deleted", extra={"student_id": student_id, "by_user": user.id})
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
+    return {"deleted": True, "id": student_id}

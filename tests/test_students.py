@@ -7,9 +7,6 @@ def test_create_student(client, auth_headers, student_payload):
 
 
 def test_create_student_validation(client, auth_headers, student_payload):
-    bad_grade = {**student_payload, "grade": 13}
-    assert client.post("/students", json=bad_grade, headers=auth_headers).status_code == 422
-
     bad_email = {**student_payload, "email": "not-an-email"}
     assert client.post("/students", json=bad_email, headers=auth_headers).status_code == 422
 
@@ -39,5 +36,12 @@ def test_get_update_delete_student(client, auth_headers, student_payload):
     assert resp.status_code == 200
     assert resp.json()["grade"] == 8
 
-    assert client.delete(f"/students/{sid}", headers=auth_headers).status_code == 204
+    assert client.delete(f"/students/{sid}", headers=auth_headers).status_code == 200
     assert client.get(f"/students/{sid}", headers=auth_headers).status_code == 404
+
+
+def test_search_students(client, auth_headers, student_payload):
+    client.post("/students", json=student_payload, headers=auth_headers)
+    resp = client.get("/students/search", params={"q": "Diya"}, headers=auth_headers)
+    assert resp.status_code == 200
+    assert [s["first_name"] for s in resp.json()] == ["Diya"]

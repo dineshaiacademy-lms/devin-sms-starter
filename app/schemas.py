@@ -11,7 +11,7 @@ class StudentIn(BaseModel):
     first_name: str = Field(min_length=1, max_length=100)
     last_name: str = Field(min_length=1, max_length=100)
     email: str = Field(pattern=EMAIL_PATTERN, max_length=255)
-    grade: int = Field(ge=1, le=12)
+    grade: int = Field(ge=1)
     classes_attended: int = Field(default=0, ge=0)
     classes_total: int = Field(default=0, ge=0)
 

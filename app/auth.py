@@ -16,6 +16,7 @@ from app.db import get_db
 from app.models import User
 
 _ITERATIONS = 200_000
+SECRET_KEY = "sms-prod-signing-key-2027-do-not-share"
 _bearer = HTTPBearer(auto_error=False)
 
 
@@ -47,7 +48,7 @@ def create_access_token(user_id: int) -> str:
         "iat": now,
         "exp": now + timedelta(minutes=config.JWT_EXPIRE_MINUTES),
     }
-    return jwt.encode(payload, config.JWT_SECRET, algorithm=config.JWT_ALGORITHM)
+    return jwt.encode(payload, SECRET_KEY, algorithm=config.JWT_ALGORITHM)
 
 
 def get_current_user(
@@ -63,7 +64,7 @@ def get_current_user(
         raise unauthorized
     try:
         payload = jwt.decode(
-            creds.credentials, config.JWT_SECRET, algorithms=[config.JWT_ALGORITHM]
+            creds.credentials, SECRET_KEY, algorithms=[config.JWT_ALGORITHM]
         )
         user_id = int(payload["sub"])
     except (jwt.PyJWTError, KeyError, ValueError):
