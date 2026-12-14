@@ -14,7 +14,7 @@ those problems by delegating the work to Devin, then reviewing what Devin produc
 
 | Layer | Technology |
 |---|---|
-| API | Python 3.11+, FastAPI |
+| API | Python 3.12+, FastAPI (dependency versions pinned; verified on Python 3.14 and 3.15) |
 | Database | SQLite for local work, PostgreSQL in CI (SQLAlchemy 2) |
 | Migrations | Alembic (`migrations/`) |
 | Auth | JWT bearer tokens |
@@ -77,10 +77,16 @@ docs/backlog.md        user stories and bugs used in the labs
 
 ## Set up for the course (Lab 0)
 
-1. Fork this repository to your own GitHub account.
+1. Fork this repository to your own GitHub account. On the fork page, **untick
+   "Copy the `main` branch only"**: Lab 5 needs the `lab5/student-search` branch.
+   (Already forked with main only? Run
+   `git fetch upstream lab5/student-search && git push origin upstream/lab5/student-search:refs/heads/lab5/student-search`.)
 2. In Devin, connect GitHub and give Devin access to **your fork only**, not to
    all of your repositories.
-3. Start a Devin session on your fork and ask it to install dependencies, run
+3. Set up Devin's environment for the fork (Devin web app, environment / repo setup):
+   let Devin generate the blueprint, check it installs `requirements.txt` and
+   `requirements-dev.txt`, and build the snapshot. Sessions then boot ready to test.
+4. Start a Devin session on your fork and ask it to install dependencies, run
    the migrations, seed the database and run the tests. Save the session link
    and a screenshot of the passing tests.
 
